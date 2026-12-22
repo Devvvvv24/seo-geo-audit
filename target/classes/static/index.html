@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO + GEO Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="/js/eclipse.js"></script>
+<style>
+:root{--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Bricolage Grotesque',system-ui,sans-serif;--text:#ffffff;--muted:#888888;--line:#333333;--surface:#111111;--accent:#ffffff;--pass:#ffffff;--warn:#ffffff;--fail:#ffffff}
+*,::before,::after{box-sizing:border-box}
+*{margin:0}
+html,body{height:100%}
+body{font-family:var(--body);background:#000;color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden;margin:0}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(circle at 50% 50%,#08080a 0%,#020203 40%,#000000 80%)}
+#bg .eclipse-aura{position:absolute;top:50%;left:50%;width:min(60vw,540px);height:min(60vw,540px);border-radius:9999px;background:radial-gradient(circle,rgba(0,0,0,.94) 0%,rgba(255,255,255,.08) 36%,rgba(140,140,150,.04) 55%,rgba(0,0,0,0) 74%);filter:blur(48px);pointer-events:none;will-change:transform,opacity;animation:eclipseAuraBreathe 6.5s ease-in-out infinite;transform:translate(-50%,-50%)}
+#bg .eclipse-stage{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#bg .eclipse-stage canvas{display:block;width:100%!important;height:100%!important}
+@keyframes eclipseAuraBreathe{0%,100%{transform:translate(-50%,-50%) scale(.96);opacity:.88}50%{transform:translate(-50%,-50%) scale(1.06);opacity:1}}
+.layer{position:relative;z-index:1}
+
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 clamp(20px,6vw,96px);position:relative}
+h1{font:900 clamp(2.2rem,5.2vw,4.2rem)/1.1 var(--display);letter-spacing:-.03em;margin:0 0 18px;max-width:20ch;color:#ffffff;text-shadow:0 0 60px rgba(255,255,255,.3),0 0 100px rgba(255,255,255,.15),0 4px 20px rgba(0,0,0,.5)}
+.w{display:inline-block;overflow:hidden;vertical-align:top;margin-right:.25em;padding-bottom:.08em}
+.w>span{display:inline-block;transform:translateY(105%);animation:up .8s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i)*70ms)}
+@keyframes up{to{transform:none}}
+.sub{color:var(--muted);max-width:54ch;margin:0 auto 32px;animation:fadein .8s .7s backwards;font-weight:500;letter-spacing:-.01em;line-height:1.7}
+@keyframes fadein{from{opacity:0}}
+
+form{display:flex;align-items:center;width:100%;max-width:760px;height:64px;padding:6px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);transition:box-shadow .3s,border-color .3s;animation:fadein .8s .9s backwards;margin:0 auto;position:relative}
+form::before{content:'';position:absolute;inset:-2px;border-radius:999px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);opacity:0;transition:opacity .3s;pointer-events:none}
+form:hover::before{opacity:1}
+form:focus-within{box-shadow:0 0 0 4px rgba(255,255,255,.18),0 0 40px rgba(255,255,255,.18);border-color:rgba(255,255,255,.3)}
+form:focus-within{box-shadow:0 0 0 4px rgba(255,255,255,.18),0 0 40px rgba(255,255,255,.18)}
+input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--text);font:600 1.05rem var(--body);padding:0 22px}
+input:focus{outline:none}
+input::placeholder{color:var(--muted)}
+button.go{height:100%;padding:0 30px;border:0;border-radius:999px;background:#fff;color:#000;font:600 1rem var(--body);cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s;position:relative;overflow:hidden}
+button.go::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(0,0,0,.05),transparent);transform:translateX(-100%);transition:transform .5s}
+button.go:hover::before{transform:translateX(100%)}
+button.go:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(255,255,255,.3);background:#ddd}
+button.go:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+#msg{min-height:1.6em;margin:14px auto 0;color:var(--muted);max-width:760px}
+#msg.err{color:#fff;font-weight:500}
+form.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+.hint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);color:var(--muted);font-size:.8rem;display:flex;flex-direction:column;align-items:center;gap:8px}
+.hint i{display:block;width:1px;height:34px;background:linear-gradient(var(--muted),transparent);animation:drip 2s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media(max-height:640px){.hint{display:none}}
+
+#overlay{position:fixed;inset:0;z-index:99999;display:none!important;flex-direction:column;align-items:center;justify-content:center;gap:32px;background:rgba(0,0,0,.98)!important;pointer-events:none}
+#overlay.on{display:flex!important;pointer-events:auto!important}
+#status{font:700 1.4rem var(--display);color:var(--text);transition:opacity .3s;text-align:center;padding:0 20px;letter-spacing:-.02em}
+
+.ticker{overflow:hidden;border-block:1px solid var(--line);padding:18px 0;background:rgba(0,0,0,.6)}
+.ticker div{display:flex;gap:48px;width:max-content;animation:roll 40s linear infinite}
+.ticker span{font:600 1.15rem var(--display);color:var(--muted);white-space:nowrap}
+.ticker span::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-left:48px;vertical-align:middle}
+@keyframes roll{to{transform:translateX(-50%)}}
+
+.how{padding:120px clamp(20px,6vw,96px);max-width:1280px;margin:0 auto;text-align:center}
+.how h2{font:800 clamp(1.8rem,4vw,3rem)/1.1 var(--display);letter-spacing:-.02em;margin:0 auto 56px;max-width:18ch}
+.steps{display:grid;grid-template-columns:1fr;gap:20px}
+@media(min-width:900px){.steps{grid-template-columns:repeat(3,1fr)}}
+.step{padding:28px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,#0a0a0a,#000);transition:border-color .3s,transform .3s,box-shadow .3s;position:relative;overflow:hidden}
+.step::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.05),transparent 60%);opacity:0;transition:opacity .3s}
+.step:hover{border-color:#555;transform:translateY(-4px);box-shadow:0 12px 40px rgba(255,255,255,.08)}
+.step:hover::before{opacity:1}
+.step b{display:block;font:800 3rem/1 var(--display);color:#333;margin-bottom:18px}
+.step h3{font:700 1.25rem var(--display);margin:0 0 8px}
+.step p{margin:0;color:var(--muted)}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--d,0)*120ms)}
+.rv.in{opacity:1;transform:none}
+
+#out{padding:96px clamp(20px,6vw,96px) 64px;max-width:1280px;margin:0 auto}
+.meta{color:var(--muted);margin:0 0 36px;overflow-wrap:anywhere;text-align:center}
+.cols{display:grid;grid-template-columns:1fr;gap:56px}
+@media(min-width:900px){.cols{grid-template-columns:1fr 1fr;gap:0}.cols>section:first-child{padding-right:44px}.cols>section+section{padding-left:44px;border-left:1px solid var(--line)}}
+.score{display:flex;align-items:center;gap:22px;margin-bottom:28px}
+.ring{width:128px;height:128px;flex:none}
+.ring circle{fill:none;stroke-width:9}
+.ring .t{stroke:var(--line)}
+.ring .a{stroke-linecap:round;transform:rotate(-90deg);transform-origin:60px 60px;transition:stroke-dashoffset 1.3s cubic-bezier(.2,.7,.2,1);stroke:#fff}
+.ring text{font:800 34px var(--display);fill:var(--text);text-anchor:middle;dominant-baseline:central}
+.score h2{font:800 1.6rem/1.1 var(--display);margin:0 0 6px}
+.score p{margin:0;color:var(--muted);font-size:.95rem}
+.score b{color:var(--text)}
+ul{list-style:none;margin:0;padding:0}
+li{border-top:1px solid var(--line);opacity:0;animation:fade .5s forwards;animation-delay:calc(var(--i)*45ms + 300ms)}
+@keyframes fade{to{opacity:1}}
+li:last-child{border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:24px 1fr auto;gap:10px;width:100%;padding:14px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.row:focus-visible{outline:2px solid var(--muted);outline-offset:2px}
+.nofix{cursor:default}
+.mark{font-weight:800;text-align:center}
+.pass .mark{color:#fff}.warn .mark{color:#fff}.fail .mark{color:#fff}
+.lab{font-weight:600}
+.det{display:block;color:var(--muted);font-size:.92rem;font-weight:400;overflow-wrap:anywhere}
+.pts{color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+.fx{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.fx>div{overflow:hidden}
+.fx p{margin:0 0 14px 34px;font-size:.92rem}
+.open+.fx{grid-template-rows:1fr}
+.again{display:block;margin:56px auto 0;background:none;border:1px solid var(--line);color:var(--text);padding:14px 28px;border-radius:999px;font:600 1rem var(--body);cursor:pointer;transition:border-color .2s}
+.again:hover{border-color:var(--muted)}
+
+@media(prefers-reduced-motion:reduce){*{animation-iteration-count:1!important;animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.w>span{transform:none}#bg .eclipse-aura{animation:none!important;transform:translate(-50%,-50%);opacity:.9}}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+
+<div class="layer">
+  <section class="hero">
+    <h1 id="title"></h1>
+    <p class="sub">See how the web sees you.</p>
+    <form id="f" novalidate>
+      <input id="url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://yourwebsite.com" aria-label="Website link">
+      <button class="go" type="submit">Run audit</button>
+    </form>
+    <p id="msg" role="status" aria-live="polite"></p>
+    <div class="hint" aria-hidden="true">Scroll<i></i></div>
+  </section>
+
+  <div class="ticker" aria-hidden="true"><div id="roll"></div></div>
+
+  <section class="how">
+    <h2 class="rv">Two scores. One honest picture of your page.</h2>
+    <div class="steps">
+      <div class="step rv" style="--d:0"><b>1</b><h3>We fetch your page</h3><p>The same raw HTML that search crawlers and AI bots receive, plus robots.txt, llms.txt and your sitemap.</p></div>
+      <div class="step rv" style="--d:1"><b>2</b><h3>We read the signals</h3><p>Titles, headings, structured data, links, authorship, dates and more: 25 weighted checks in total.</p></div>
+      <div class="step rv" style="--d:2"><b>3</b><h3>You get scores and fixes</h3><p>A score out of 100 for SEO and for GEO, with a plain-language fix for everything that fell short.</p></div>
+    </div>
+  </section>
+
+  <main id="out" hidden>
+    <p class="meta" id="meta"></p>
+    <div class="cols">
+      <section id="seo" aria-label="SEO results"></section>
+      <section id="geo" aria-label="GEO results"></section>
+    </div>
+    <button class="again" id="again" type="button">Run another audit</button>
+  </main>
+</div>
+
+<div id="overlay" role="alert" aria-live="polite" style="position:fixed;inset:0;z-index:99999;background:#000;display:none">
+  <!-- Premium 3D particle animation container -->
+  <div id="loadingBg" style="position:absolute;inset:0;pointer-events:none;"></div>
+  <div style="position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%">
+    <div id="status" style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:1.4rem;color:#fff;text-align:center;padding:0 20px;letter-spacing:-.02em">Connecting to the site…</div>
+  </div>
+</div>
+
+<!-- Music Player -->
+<div id="musicPlayer" style="position:fixed;bottom:20px;right:20px;z-index:100000;display:flex;align-items:center;gap:8px;background:rgba(17,17,17,0.85);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.2);border-radius:30px;padding:8px 16px 8px 8px;font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:0.75rem;color:#fff;transition:all 0.3s;box-shadow:0 4px 20px rgba(0,0,0,0.3)">
+  <button id="playPauseBtn" style="width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,0.2);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all 0.2s;flex-shrink:0;backdrop-filter:blur(10px)" aria-label="Play music">▶</button>
+  <input id="volumeSlider" type="range" min="0" max="100" value="40" style="width:70px;height:4px;border-radius:2px;background:rgba(255,255,255,0.2);outline:none;cursor:pointer;accent-color:#fff" aria-label="Volume">
+</div>
+
+<audio id="bgMusic" loop preload="auto">
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_d1718ab41b.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function el(t, c, x) { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+
+  /* Initialize WebGL Eclipse Background */
+  if (!reduce && typeof EclipseBackground !== 'undefined') {
+    const bgContainer = $('#bg');
+    if (bgContainer) {
+      window.eclipseBg = new EclipseBackground(bgContainer);
+    }
+  }
+
+  /* Initialize Loading Animation */
+  let loadingBgInstance = null;
+  function initLoadingBg() {
+    const loadingBgContainer = $('#loadingBg');
+    if (!loadingBgContainer) return;
+
+    const attemptInit = () => {
+      if (typeof EclipseBackground !== 'undefined') {
+        try {
+          loadingBgInstance = new EclipseBackground(loadingBgContainer);
+        } catch (err) {
+          console.error('Failed to create loading animation:', err);
+        }
+      } else {
+        setTimeout(attemptInit, 100);
+      }
+    };
+
+    if (!reduce) {
+      setTimeout(attemptInit, 50);
+    }
+  }
+
+  function cleanupLoadingBg() {
+    if (loadingBgInstance && typeof loadingBgInstance.destroy === 'function') {
+      loadingBgInstance.destroy();
+      loadingBgInstance = null;
+    }
+  }
+
+  /* headline word reveal */
+  const title = $('#title');
+  'How visible are you, really?'.split(' ').forEach((w, i) => {
+    const o = el('span', 'w'); const s = el('span', null, w); s.style.setProperty('--i', i);
+    o.appendChild(s); o.setAttribute('aria-hidden', 'true'); title.appendChild(o);
+  });
+
+  /* ticker */
+  const roll = $('#roll');
+  for (let k = 0; k < 2; k++) ['Title and meta', 'Headings', 'Image alt text', 'Open Graph', 'Sitemap', 'AI crawler access', 'llms.txt', 'Structured data', 'Question headings', 'Author and dates', 'Citations'].forEach((t) => roll.append(el('span', null, t)));
+  
+  /* scroll reveal */
+  const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: .2 });
+  document.querySelectorAll('.rv').forEach((n) => io.observe(n));
+
+  /* loading overlay */
+  const overlay = $('#overlay'), statusEl = $('#status');
+  const steps = ['Connecting to the site…', 'Fetching the page…', 'Reading robots.txt and sitemap…', 'Checking SEO signals…', 'Checking AI readiness…', 'Calculating scores…'];
+  let timer = null;
+  
+  function startLoading() {
+    let i = 0; 
+    statusEl.textContent = steps[0]; 
+    overlay.style.display = 'flex';
+    overlay.classList.add('on');
+    initLoadingBg();
+    
+    timer = setInterval(() => {
+      statusEl.style.opacity = 0;
+      setTimeout(() => { 
+        i = Math.min(i + 1, steps.length - 1); 
+        statusEl.textContent = steps[i]; 
+        statusEl.style.opacity = 1; 
+      }, 280);
+    }, 1800);
+  }
+  
+  function stopLoading() { 
+    clearInterval(timer); 
+    overlay.style.display = 'none';
+    overlay.classList.remove('on');
+    cleanupLoadingBg();
+  }
+
+  /* results */
+  const grade = (s) => s >= 85 ? 'Strong' : s >= 65 ? 'Decent' : s >= 40 ? 'Needs work' : 'Weak';
+  function countUp(node, to) {
+    if (reduce) { node.textContent = to; return; }
+    const t0 = performance.now();
+    (function step(t) { const k = Math.min((t - t0) / 1300, 1); node.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); })(t0);
+  }
+  function ring(score, color) {
+    const ns = 'http://www.w3.org/2000/svg', C = 2 * Math.PI * 52;
+    const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 120 120'); svg.setAttribute('class', 'ring');
+    svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Score ' + score + ' out of 100');
+    const mkc = (cls) => { const c = document.createElementNS(ns, 'circle'); c.setAttribute('class', cls); c.setAttribute('cx', 60); c.setAttribute('cy', 60); c.setAttribute('r', 52); return c; };
+    const t = mkc('t'), a = mkc('a'); a.style.stroke = color; a.style.strokeDasharray = C; a.style.strokeDashoffset = C;
+    const tx = document.createElementNS(ns, 'text'); tx.setAttribute('x', 60); tx.setAttribute('y', 62); tx.textContent = '0';
+    svg.append(t, a, tx);
+    requestAnimationFrame(() => requestAnimationFrame(() => { a.style.strokeDashoffset = C * (1 - score / 100); }));
+    countUp(tx, score);
+    return svg;
+  }
+  function render(target, title, blurb, score, color, checks) {
+    target.replaceChildren();
+    const head = el('div', 'score'), txt = el('div'), p = el('p');
+    p.append(el('b', null, grade(score)), document.createTextNode('. ' + blurb));
+    txt.append(el('h2', null, title), p); head.append(ring(score, '#fff'), txt);
+    const ul = el('ul'), order = { fail: 0, warn: 1, pass: 2 };
+    [...checks].sort((a, b) => order[a.status] - order[b.status]).forEach((c, i) => {
+      const li = el('li', c.status); li.style.setProperty('--i', i);
+      const row = el('button', 'row' + (c.fix ? ' open' : ' nofix')); row.type = 'button';
+      const mid = el('span'); mid.append(el('span', 'lab', c.label), el('span', 'det', c.detail));
+      row.append(el('span', 'mark', c.status === 'pass' ? '✓' : c.status === 'warn' ? '!' : '✕'), mid, el('span', 'pts', c.earned + '/' + c.weight));
+      li.append(row);
+      if (c.fix) {
+        row.setAttribute('aria-expanded', 'true');
+        row.addEventListener('click', () => row.setAttribute('aria-expanded', row.classList.toggle('open')));
+        const fx = el('div', 'fx'), inner = el('div'); inner.append(el('p', null, c.fix)); fx.append(inner); li.append(fx);
+      }
+      ul.append(li);
+    });
+    target.append(head, ul);
+  }
+
+  /* submit */
+  const form = $('#f'), input = $('#url'), msg = $('#msg'), out = $('#out'), btn = form.querySelector('button');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (btn.disabled) return;
+    
+    const v = input.value.trim(); 
+    msg.className = '';
+    if (!v) { 
+      msg.className = 'err'; 
+      msg.textContent = 'Paste a website link first.'; 
+      form.classList.remove('shake'); 
+      void form.offsetWidth; 
+      form.classList.add('shake'); 
+      return; 
+    }
+    
+    msg.textContent = ''; 
+    btn.disabled = true; 
+    startLoading();
+    
+    const startTime = Date.now();
+    try {
+      const res = await fetch('/api/analyze', { 
+        method: 'POST', 
+        headers: { 'Content-Type': 'application/json' }, 
+        body: JSON.stringify({ url: v }) 
+      });
+      
+      let data = {}; 
+      try { data = await res.json(); } catch (_) {}
+      
+      if (!res.ok) throw new Error(data.error || 'The server returned an error (' + res.status + ').');
+      
+      const elapsed = Date.now() - startTime;
+      const minDelay = 2000;
+      if (elapsed < minDelay) {
+        await new Promise(resolve => setTimeout(resolve, minDelay - elapsed));
+      }
+      
+      $('#meta').textContent = data.finalUrl + ' · loaded in ' + data.fetchMillis + ' ms · ' + data.wordCount + ' words';
+      render($('#seo'), 'SEO score', 'How well the page is set up to rank in search results.', data.seoScore, '#fff', data.seo);
+      render($('#geo'), 'GEO score', 'How easily AI engines can read, trust and cite the page.', data.geoScore, '#fff', data.geo);
+      out.hidden = false; 
+      stopLoading();
+      setTimeout(() => out.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }), 120);
+    } catch (err) {
+      stopLoading(); 
+      msg.className = 'err';
+      msg.textContent = err instanceof TypeError ? 'Could not reach the server. Is the app running?' : err.message;
+      form.classList.remove('shake'); 
+      void form.offsetWidth; 
+      form.classList.add('shake');
+    } finally { 
+      btn.disabled = false; 
+    }
+  });
+  $('#again').addEventListener('click', () => { scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); setTimeout(() => { input.select(); input.focus(); }, 500); });
+
+  /* Music Player */
+  const bgMusic = $('#bgMusic');
+  const playPauseBtn = $('#playPauseBtn');
+  const volumeSlider = $('#volumeSlider');
+  const musicPlayer = $('#musicPlayer');
+  
+  if (bgMusic && playPauseBtn && volumeSlider) {
+    bgMusic.volume = 0.4;
+    let isPlaying = false;
+
+    playPauseBtn.addEventListener('click', () => {
+      if (isPlaying) {
+        bgMusic.pause();
+        playPauseBtn.textContent = '▶';
+        playPauseBtn.setAttribute('aria-label', 'Play music');
+        playPauseBtn.style.background = 'rgba(255,255,255,0.2)';
+      } else {
+        bgMusic.play().then(() => {
+          playPauseBtn.textContent = '⏸';
+          playPauseBtn.setAttribute('aria-label', 'Pause music');
+          playPauseBtn.style.background = 'rgba(255,255,255,0.3)';
+          isPlaying = true;
+        }).catch(err => {
+          console.log('Audio play failed:', err);
+        });
+      }
+      if (isPlaying) {
+        isPlaying = false;
+      } else {
+        isPlaying = true;
+      }
+    });
+
+    volumeSlider.addEventListener('input', (e) => {
+      bgMusic.volume = e.target.value / 100;
+    });
+
+    playPauseBtn.addEventListener('mouseenter', () => {
+      playPauseBtn.style.transform = 'scale(1.1)';
+      playPauseBtn.style.background = 'rgba(255,255,255,0.3)';
+    });
+
+    playPauseBtn.addEventListener('mouseleave', () => {
+      playPauseBtn.style.transform = 'scale(1)';
+      if (!isPlaying) {
+        playPauseBtn.style.background = 'rgba(255,255,255,0.2)';
+      }
+    });
+
+    musicPlayer.addEventListener('mouseenter', () => {
+      musicPlayer.style.opacity = '1';
+    });
+
+    musicPlayer.addEventListener('mouseleave', () => {
+      musicPlayer.style.opacity = '0.9';
+    });
+
+    // Try autoplay after a short delay
+    setTimeout(() => {
+      bgMusic.play().then(() => {
+        isPlaying = true;
+        playPauseBtn.textContent = '⏸';
+        playPauseBtn.setAttribute('aria-label', 'Pause music');
+        playPauseBtn.style.background = 'rgba(255,255,255,0.3)';
+      }).catch(() => {
+        // Autoplay blocked, user will need to click play
+        console.log('Autoplay blocked - user interaction required');
+      });
+    }, 1000);
+  }
+})();
+</script>
+</body>
+</html>

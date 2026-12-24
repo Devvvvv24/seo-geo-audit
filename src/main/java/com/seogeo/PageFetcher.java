@@ -1,5 +1,7 @@
 package com.seogeo;
 
+import org.springframework.stereotype.Component;
+
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -7,6 +9,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Optional;
 
+@Component
 public class PageFetcher {
     
     private static final int MAX_REDIRECTS = 5;

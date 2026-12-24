@@ -110,7 +110,7 @@ Scorer/
 │   ├── SeoGeoApplication.java                 # Spring Boot application entry point
 │   ├── AnalyzeController.java                 # REST API controller
 │   ├── AnalyzerService.java                   # Core analysis logic
-│   ├── PageFetcher.java                       # HTTP client for fetching pages
+│   ├── PageFetcher.java                       # HTTP client (Spring @Component)
 │   ├── UrlGuard.java                          # SSRF protection
 │   ├── RobotsRules.java                       # robots.txt parser
 │   └── model/
@@ -118,7 +118,9 @@ Scorer/
 │       └── Report.java                        # Complete audit report record
 └── src/main/resources/
     └── static/
-        └── index.html                         # Single-page frontend
+        ├── index.html                         # Single-page frontend with inline styles and JavaScript
+        └── js/
+            └── eclipse.js                     # 3D WebGL particle background animation
 ```
 
 ## SEO Checks (Total: 100 points)
@@ -243,7 +245,13 @@ The frontend uses `textContent` and `createElement` exclusively to prevent XSS a
 - **Backend**: Java 17, Spring Boot 3.3.6, Maven
 - **HTML Parsing**: jsoup 1.18.1
 - **HTTP Client**: JDK HttpClient (java.net.http)
-- **Frontend**: Vanilla HTML, CSS, JavaScript (no frameworks or build step)
+- **Frontend**: Single-page HTML with inline styles and JavaScript
+  - Heading: "How visible are you, really?"
+  - 3D particle background using WebGL (Three.js r128 from CDN)
+  - EclipseBackground class creates 20,000 particles with morphing animation
+  - Fallback for users with prefers-reduced-motion enabled
+  - Music player with volume control
+  - Loading animation reuses the same particle system
 
 ## License
 
